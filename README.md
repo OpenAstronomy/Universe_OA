@@ -41,6 +41,7 @@ Its source is under `plugins/sidebar/sidebar.py`.
 It uses the logos and dates set in `organisations.yml` and `dates_posts.yml` load through the `conf.py`.
 
 The plugin looks whether there are posts in the ranges between the dates provided, and places a symbol for each of the GSoC participants.
+On the front page the tracker shows one card per participant; on every other page it folds into a single bar.
 
 
 # Updates for a new SoC season:

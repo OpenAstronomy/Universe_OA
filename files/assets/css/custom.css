@@ -1,0 +1,228 @@
+/*
+ * Universe OpenAstronomy: presentation only.
+ * Keeps the plain look of Nikola's bootstrap4 theme: the same greys,
+ * the system font, square corners, no gradients.
+ * Nikola bundles this file after the theme CSS.
+ */
+
+:root {
+  --oa-text: #212529;
+  --oa-body: #495057;
+  --oa-dark: #343a40;
+  --oa-muted: #6c757d;
+  --oa-border: #dee2e6;
+  --oa-light: #f8f9fa;
+  --oa-light-2: #e9ecef;
+  --oa-link: #007bff;
+
+  /* Reporting periods, using Bootstrap's own status colours. */
+  --oa-done: #28a745;
+  --oa-missed: #dc3545;
+  --oa-open: #ffc107;
+  --oa-upcoming: #ced4da;
+}
+
+/* ---------- Contributor tracker ---------- */
+
+.oa-tracker { margin-bottom: 32px; background: #fff; border: 1px solid var(--oa-border); }
+
+.oa-tracker-top {
+  padding: 14px 20px 16px;
+  background: var(--oa-light);
+  border-bottom: 1px solid var(--oa-border);
+}
+.oa-tracker-title { margin: 0 0 4px; font-size: 1.2rem; font-weight: 600; }
+.oa-tracker-lede { max-width: 640px; margin: 0 0 12px; font-size: 14px; color: var(--oa-muted); }
+
+/* Timeline of the reporting periods: one cell per period, joined into a strip. */
+.oa-timeline { display: flex; margin: 0; padding: 0; list-style: none; border: 1px solid var(--oa-border); }
+.oa-tl-item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px 10px;
+  line-height: 1.3;
+  background: #fff;
+  border-left: 1px solid var(--oa-border);
+}
+.oa-tl-item:first-child { border-left: 0; }
+.oa-tl-num { font-size: 12px; font-weight: 600; color: var(--oa-text); }
+.oa-tl-dates { overflow: hidden; font-size: 12px; color: var(--oa-muted); text-overflow: ellipsis; white-space: nowrap; }
+.oa-tl-item.is-past { background: var(--oa-light-2); }
+.oa-tl-item.is-current { background: #fff3cd; box-shadow: inset 0 3px 0 var(--oa-open); }
+.oa-tl-item.is-current .oa-tl-dates { color: #856404; }
+.oa-tl-item.is-upcoming .oa-tl-num { color: var(--oa-muted); }
+
+.oa-tracker-mid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--oa-border);
+  font-size: 13px;
+  color: var(--oa-muted);
+}
+.oa-legend, .oa-tracker-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
+.oa-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.oa-legend .oa-win { flex: none; width: 16px; height: 16px; }
+.oa-tracker-stats strong { font-weight: 600; color: var(--oa-text); }
+.oa-tracker-stats li + li { padding-left: 16px; border-left: 1px solid var(--oa-border); }
+
+.oa-ck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  padding: 20px;
+}
+
+/* One contributor. The left edge shows their status. */
+.oa-ck-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--oa-border);
+  border-left: 4px solid var(--oa-upcoming);
+}
+.oa-ck-card.is-ontrack, .oa-ck-card.is-perfect { border-left-color: var(--oa-done); }
+.oa-ck-card.is-due { border-left-color: var(--oa-open); }
+.oa-ck-card.is-complete { border-left-color: var(--oa-muted); }
+
+.oa-ck-head { display: flex; align-items: center; gap: 12px; }
+.oa-ck-id { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.35; }
+.oa-ck-name { overflow: hidden; font-weight: 600; color: var(--oa-text); text-overflow: ellipsis; white-space: nowrap; }
+a.oa-ck-name:hover { color: var(--oa-link); }
+.oa-ext { margin-left: 4px; font-size: 12px; color: var(--oa-muted); }
+.oa-ck-team { font-size: 13px; color: var(--oa-muted); }
+.oa-ck-count { flex: none; text-align: right; line-height: 1.2; color: var(--oa-muted); }
+.oa-ck-count strong { font-size: 1.2rem; font-weight: 600; color: var(--oa-text); }
+.oa-ck-count small { display: block; font-size: 11px; }
+
+/* The row of reporting periods: one square cell each. */
+.oa-track { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.oa-track .oa-win { flex: 1; height: 26px; }
+.oa-win { position: relative; display: block; background: var(--oa-light-2); border: 1px solid var(--oa-upcoming); }
+.oa-win.is-done { background: var(--oa-done); border-color: var(--oa-done); }
+.oa-win.is-missed { background: #fff; border-color: var(--oa-missed); }
+.oa-win.is-open { background: #fff3cd; border-color: var(--oa-open); }
+
+/* Posted: a tick. */
+.oa-win.is-done::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -60%) rotate(45deg);
+}
+/* No post: a cross. */
+.oa-win.is-missed::before,
+.oa-win.is-missed::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 2px;
+  background: var(--oa-missed);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.oa-win.is-missed::after { transform: translate(-50%, -50%) rotate(-45deg); }
+/* Current period: a small square. */
+.oa-win.is-open::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background: #856404;
+  transform: translate(-50%, -50%);
+}
+
+.oa-ck-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 22px; font-size: 13px; color: var(--oa-muted); }
+.oa-ck-note { margin-left: auto; }
+
+/* Status label, in Bootstrap's alert colours. */
+.oa-pill { display: inline-block; padding: 1px 8px; font-size: 12px; font-weight: 600; border: 1px solid; }
+.oa-pill.is-ontrack, .oa-pill.is-perfect { color: #155724; background: #d4edda; border-color: #c3e6cb; }
+.oa-pill.is-due { color: #856404; background: #fff3cd; border-color: #ffeeba; }
+.oa-pill.is-upcoming { color: var(--oa-body); background: var(--oa-light-2); border-color: var(--oa-border); }
+
+/* On every page except the front page the tracker folds into one bar. */
+.oa-tracker.is-compact { margin-bottom: 24px; }
+.oa-tracker.is-compact > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.oa-tracker.is-compact > summary::-webkit-details-marker { display: none; }
+.oa-tracker.is-compact > summary:hover { background: var(--oa-light); }
+.oa-tracker.is-compact[open] > summary { background: var(--oa-light); border-bottom: 1px solid var(--oa-border); }
+.oa-faces { display: flex; gap: 2px; }
+.oa-faces .oa-avatar { width: 24px; height: 24px; font-size: 10px; }
+.oa-faces .oa-avatar-org { display: none; }
+.oa-summary-text { flex: 1; min-width: 0; }
+.oa-summary-text span { color: var(--oa-muted); }
+.oa-summary-cta { padding: 1px 10px; font-size: 13px; color: var(--oa-dark); border: 1px solid var(--oa-muted); }
+.oa-summary-cta::before { content: "Show"; }
+.oa-tracker.is-compact[open] .oa-summary-cta::before { content: "Hide"; }
+
+
+/* ---------- Avatars ---------- */
+
+.oa-avatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--oa-body);
+  background: var(--oa-light-2);
+  border: 1px solid var(--oa-border);
+}
+.oa-avatar.is-md { width: 32px; height: 32px; font-size: 12px; }
+.oa-avatar.is-lg { width: 72px; height: 72px; font-size: 22px; }
+.oa-avatar-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.oa-avatar-org {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 18px;
+  height: 18px;
+  padding: 1px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--oa-border);
+}
+
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 991.98px) {
+  .oa-tl-end { display: none; }
+}
+
+@media (max-width: 767.98px) {
+  .oa-tracker-top, .oa-tracker-mid { padding: 12px 14px; }
+  .oa-tl-item { align-items: center; padding: 6px 2px; text-align: center; }
+  .oa-tl-word { display: none; }
+  .oa-tl-dates { font-size: 11px; }
+  .oa-ck-grid { grid-template-columns: 1fr; padding: 14px; }
+  .oa-tracker-stats li + li { padding-left: 0; border-left: 0; }
+}
