@@ -136,6 +136,13 @@ NAVIGATION_LINKS = {
     ),
 }
 
+# Shown on the right of the top bar.
+NAVIGATION_ALT_LINKS = {
+    DEFAULT_LANG: (
+        ("https://openastronomy.org/", "OpenAstronomy"),
+    ),
+}
+
 # Name of the theme to use.
 THEME = "bootstrap4"
 
@@ -1182,3 +1189,6 @@ except ImportError:
     warnings.warn("YAML not imported")
     LOGOS = ""
     DATES = ""
+
+# The templates use the organisation logos for the project chips and cards.
+GLOBAL_CONTEXT['org_logos'] = LOGOS or {}

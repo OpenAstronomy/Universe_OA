@@ -1,0 +1,41 @@
+## -*- coding: utf-8 -*-
+## Based on Nikola's base author.tmpl.
+<%inherit file="list_post.tmpl"/>
+<%namespace name="feeds_translations" file="feeds_translations_helper.tmpl" import="*"/>
+<%namespace name="u" file="universe_helper.tmpl"/>
+
+<%block name="extra_head">
+    ${feeds_translations.head(author, kind, rss_override=False)}
+</%block>
+
+<%block name="content">
+<article class="authorpage oa-listpage">
+    <header class="oa-list-head">
+        % if posts:
+        ${u.avatar(posts[0], size='lg')}
+        % endif
+        <div>
+            <p class="oa-label">Contributor</p>
+            <h1>${title|h}</h1>
+            %if description:
+                <p>${description}</p>
+            %endif
+            <p class="oa-list-count">${len(posts)} ${'post' if len(posts) == 1 else 'posts'}
+            % if posts and posts[0].tags:
+                &middot; ${posts[0].tags[0]|h}
+            % endif
+            </p>
+        </div>
+        <div class="metadata oa-list-feed">
+            ${feeds_translations.feed_link(author, kind)}
+        </div>
+    </header>
+    %if posts:
+        <ul class="postlist oa-rows">
+            % for post in posts:
+                ${u.post_row(post)}
+            % endfor
+        </ul>
+    %endif
+</article>
+</%block>

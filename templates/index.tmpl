@@ -1,0 +1,69 @@
+## -*- coding: utf-8 -*-
+## Based on Nikola's base index.tmpl: same posts and pagination, shown as cards.
+<%namespace name="helper" file="index_helper.tmpl"/>
+<%namespace name="math" file="math_helper.tmpl"/>
+<%namespace name="comments" file="comments_helper.tmpl"/>
+<%namespace name="pagination" file="pagination_helper.tmpl"/>
+<%namespace name="feeds_translations" file="feeds_translations_helper.tmpl" import="*"/>
+<%namespace name="u" file="universe_helper.tmpl"/>
+<%inherit file="base.tmpl"/>
+
+<%block name="extra_head">
+    ${parent.extra_head()}
+    % if posts and (permalink == '/' or permalink == '/' + index_file):
+        <link rel="prefetch" href="${posts[0].permalink()}" type="text/html">
+    % endif
+    ${math.math_styles_ifposts(posts)}
+</%block>
+
+<%block name="hero">
+% if 'main_index' in pagekind and is_frontmost_index:
+<% stats = context.get('universe_stats') or {} %>
+<section class="oa-intro">
+    <div class="container">
+        <h1>Blog posts from OpenAstronomy contributors</h1>
+        <p class="oa-intro-lede">Google Summer of Code contributors write about their work on OpenAstronomy projects. This page collects their posts. Each one links back to the author&rsquo;s own blog.</p>
+        <div class="oa-intro-row">
+            % if stats:
+            <ul class="oa-stats">
+                <li><strong>${stats.get('posts')}</strong><span>posts</span></li>
+                <li><strong>${stats.get('contributors')}</strong><span>contributors</span></li>
+                <li><strong>${stats.get('organisations')}</strong><span>projects</span></li>
+                % if stats.get('since'):
+                <li><strong>${stats.get('since')}</strong><span>first post</span></li>
+                % endif
+            </ul>
+            % endif
+            <a class="btn btn-outline-secondary" href="${_link('rss', None)}">RSS feed</a>
+        </div>
+    </div>
+</section>
+% endif
+</%block>
+
+<%block name="content">
+<%block name="content_header">
+    ${feeds_translations.translation_link(kind)}
+</%block>
+% if 'main_index' in pagekind:
+    ${front_index_header}
+% endif
+<div class="oa-section-head" id="latest">
+    % if 'main_index' in pagekind and is_frontmost_index:
+    <h2>Latest posts</h2>
+    % else:
+    <h2>Older posts</h2>
+    % endif
+</div>
+<div class="postindex oa-feed">
+% for post in posts:
+    ${u.post_card(post)}
+% endfor
+</div>
+% if page_links:
+    ${pagination.page_navigation(current_page, page_links, prevlink, nextlink, prev_next_links_reversed)}
+% endif
+${helper.html_pager()}
+${comments.comment_link_script()}
+${math.math_scripts_ifposts(posts)}
+</%block>

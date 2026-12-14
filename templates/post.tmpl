@@ -1,0 +1,86 @@
+## -*- coding: utf-8 -*-
+## Based on Nikola's bootstrap4 post.tmpl: same content, laid out for reading,
+## with clear links back to the author's own blog.
+<%namespace name="helper" file="post_helper.tmpl"/>
+<%namespace name="pheader" file="post_header.tmpl"/>
+<%namespace name="comments" file="comments_helper.tmpl"/>
+<%namespace name="math" file="math_helper.tmpl"/>
+<%namespace name="ui" file="ui_helper.tmpl"/>
+<%namespace name="u" file="universe_helper.tmpl"/>
+<%inherit file="base.tmpl"/>
+
+<%block name="extra_head">
+    ${parent.extra_head()}
+    % if post.meta('keywords'):
+    <meta name="keywords" content="${smartjoin(', ', post.meta('keywords'))|h}">
+    % endif
+    <meta name="author" content="${post.author()|h}">
+    %if post.prev_post:
+        <link rel="prev" href="${post.prev_post.permalink()}" title="${post.prev_post.title()|h}" type="text/html">
+    %endif
+    %if post.next_post:
+        <link rel="next" href="${post.next_post.permalink()}" title="${post.next_post.title()|h}" type="text/html">
+    %endif
+    % if post.is_draft:
+        <meta name="robots" content="noindex">
+    % endif
+    ${helper.open_graph_metadata(post)}
+    ${helper.twitter_card_information(post)}
+    ${helper.meta_translations(post)}
+    ${math.math_styles_ifpost(post)}
+</%block>
+
+<%block name="content">
+<article class="post-${post.meta('type')} h-entry hentry postpage oa-post" itemscope="itemscope" itemtype="http://schema.org/Article">
+    <header class="oa-post-head">
+        ${u.chips(post)}
+        %if title and not post.meta('hidetitle'):
+        <h1 class="p-name entry-title oa-post-title" itemprop="headline name"><a href="${post.permalink()}" class="u-url">${post.title()|h}</a></h1>
+        %endif
+        ${u.byline(post)}
+        ${pheader.html_translations(post)}
+    </header>
+
+    ${u.origin_banner(post)}
+
+    <div class="e-content entry-content oa-prose" itemprop="articleBody text">
+    ${post.text()}
+    </div>
+
+    ${u.post_cta(post)}
+
+    <nav class="oa-pager" aria-label="More posts">
+        %if post.prev_post:
+        <a class="oa-pager-link is-prev" href="${post.prev_post.permalink()}" rel="prev">
+            <span class="oa-pager-dir">&larr; Previous post</span>
+            <span class="oa-pager-title">${post.prev_post.title()|h}</span>
+            <span class="oa-pager-meta">${post.prev_post.author()|h}</span>
+        </a>
+        %else:
+        <span></span>
+        %endif
+        %if post.next_post:
+        <a class="oa-pager-link is-next" href="${post.next_post.permalink()}" rel="next">
+            <span class="oa-pager-dir">Next post &rarr;</span>
+            <span class="oa-pager-title">${post.next_post.title()|h}</span>
+            <span class="oa-pager-meta">${post.next_post.author()|h}</span>
+        </a>
+        %endif
+    </nav>
+
+    % if not post.meta('nocomments') and site_has_comments:
+        <section class="comments hidden-print">
+        <h2>${messages("Comments")}</h2>
+        ${comments.comment_form(post.permalink(absolute=True), post.title(), post._base_path)}
+        </section>
+    % endif
+    ${math.math_scripts_ifpost(post)}
+</article>
+${comments.comment_link_script()}
+</%block>
+
+<%block name="sourcelink">
+% if show_sourcelink:
+    ${ui.show_sourcelink(post.source_link())}
+% endif
+</%block>

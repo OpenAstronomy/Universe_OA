@@ -1,0 +1,46 @@
+## -*- coding: utf-8 -*-
+## Based on Nikola's base tag.tmpl (used for projects and seasons).
+<%inherit file="list_post.tmpl"/>
+<%namespace name="feeds_translations" file="feeds_translations_helper.tmpl" import="*"/>
+<%namespace name="u" file="universe_helper.tmpl"/>
+
+<%block name="extra_head">
+    ${feeds_translations.head(tag, kind, rss_override=False)}
+</%block>
+
+<%block name="content">
+<% logos = context.get('org_logos') or {} %>
+<article class="tagpage oa-listpage">
+    <header class="oa-list-head">
+        % if logos.get(tag):
+        <span class="oa-list-logo"><img src="${logos[tag]}" alt=""></span>
+        % endif
+        <div>
+            <p class="oa-label">${'Project' if kind == 'tag' else 'Season'}</p>
+            <h1>${title|h}</h1>
+            %if description:
+                <p>${description}</p>
+            %endif
+            <p class="oa-list-count">${len(posts)} ${'post' if len(posts) == 1 else 'posts'}</p>
+        </div>
+        <div class="metadata oa-list-feed">
+            ${feeds_translations.feed_link(tag, kind=kind)}
+        </div>
+        ${feeds_translations.translation_link(kind)}
+    </header>
+    %if subcategories:
+    <ul class="oa-subcats">
+        %for name, link in subcategories:
+        <li><a class="oa-chip" href="${link}">${name|h}</a></li>
+        %endfor
+    </ul>
+    %endif
+    %if posts:
+        <ul class="postlist oa-rows">
+        % for post in posts:
+            ${u.post_row(post)}
+        % endfor
+        </ul>
+    %endif
+</article>
+</%block>
