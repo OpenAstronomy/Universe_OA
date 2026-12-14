@@ -1,0 +1,219 @@
+## -*- coding: utf-8 -*-
+## Shared pieces for Universe OpenAstronomy: post cards, labels, author
+## avatars and the links back to the original blog.
+## Presentation only: nothing here changes which posts exist or where they come from.
+<%!
+    import os
+    import re
+    from urllib.parse import urlparse
+
+    import lxml.html
+
+    _IMG_RE = re.compile(r'<img\b[^>]*?\bsrc\s*=\s*["\']([^"\']+)["\'][^>]*>', re.I)
+    _TINY_RE = re.compile(r'\b(?:width|height)\s*=\s*["\']?[01](?:px)?["\'\s/>]', re.I)
+    # Tracking pixels, emoji and badges are not good cover images.
+    _SKIP = ('pixel.wp.com', 'stats.wordpress.com', 'feeds.feedburner.com', 'gravatar.com',
+             '/emoji/', 's.w.org/images', 'medium.com/_/stat', 'shields.io', 'badge',
+             'blogger.com/img/icon', 'feedburner')
+    _HANDLE_RE = re.compile(r'^\d{8}_\d{4}_(?P<handle>.+?)\.\w+$')
+    _SEASON_RE = re.compile(r'^(gsoc|socis|soc)\s*(\d{4})$', re.I)
+
+    def cover_image(post):
+        """First real picture of the post, if there is one."""
+        try:
+            text = post.text(show_read_more_link=False)
+        except Exception:
+            return None
+        for match in _IMG_RE.finditer(text or ''):
+            src = match.group(1).strip()
+            if not src.startswith(('http://', 'https://', '//')):
+                continue
+            if any(s in src.lower() for s in _SKIP) or _TINY_RE.search(match.group(0)):
+                continue
+            return src
+        return None
+
+    def excerpt(post, limit=260):
+        """The opening of the post as plain text, cut at a word boundary."""
+        try:
+            doc = lxml.html.fromstring(post.text(show_read_more_link=False) or '<p></p>')
+            paras = [' '.join(p.text_content().split()) for p in doc.iter('p', 'li')]
+            text = ' '.join(p for p in paras if len(p) > 2)
+            if len(text) < 80:
+                text = ' '.join(doc.text_content().split())
+        except Exception:
+            text = ''
+        if len(text) <= limit:
+            return text
+        cut = text[:limit].rsplit(' ', 1)[0].rstrip(',;:-\u2013\u2014 ')
+        return cut + '\u2026'
+
+    def source_domain(url):
+        try:
+            host = urlparse(url or '').netloc.lower()
+        except ValueError:
+            return ''
+        return host[4:] if host.startswith('www.') else host
+
+    def github_handle(post):
+        m = _HANDLE_RE.match(os.path.basename(post.source_path or ''))
+        return m.group('handle') if m else None
+
+    def season_label(cat):
+        m = _SEASON_RE.match(cat or '')
+        if not m:
+            return cat or ''
+        name = {'gsoc': 'GSoC', 'socis': 'SOCIS', 'soc': 'SoC'}[m.group(1).lower()]
+        return f'{name} {m.group(2)}'
+
+    def initials(name):
+        parts = [p for p in re.split(r'[\s_\-.]+', name or '') if p]
+        if not parts:
+            return '?'
+        if len(parts) == 1:
+            return parts[0][:2].upper()
+        return (parts[0][0] + parts[-1][0]).upper()
+
+    def first_name(name):
+        return (name or '').split()[0] if (name or '').split() else 'the author'
+%>
+
+<%def name="arrow()">
+<svg class="oa-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>
+</%def>
+
+<%def name="avatar(post, size='md')">
+<%
+    name = post.author()
+    handle = github_handle(post)
+%>
+<span class="oa-avatar is-${size}" aria-hidden="true">
+    <span class="oa-avatar-initials">${initials(name)|h}</span>
+    % if handle:
+    <img class="oa-avatar-img" src="https://github.com/${handle|h}.png?size=96" alt="" loading="lazy" onerror="this.remove()">
+    % endif
+</span>
+</%def>
+
+<%def name="chips(post)">
+<%
+    org = post.tags[0] if post.tags else None
+    logos = context.get('org_logos') or {}
+    cat = post.meta('category')
+%>
+<div class="oa-chips">
+    % if org:
+    <a class="oa-chip" href="${_link('tag', org)}">
+        % if logos.get(org):
+        <img src="${logos[org]}" alt="" loading="lazy" onerror="this.remove()">
+        % endif
+        ${org|h}
+    </a>
+    % endif
+    % if cat:
+    <a class="oa-chip" href="${_link('category', cat)}">${season_label(cat)|h}</a>
+    % endif
+</div>
+</%def>
+
+<%def name="byline(post, link_author=True)">
+<div class="oa-byline">
+    ${avatar(post)}
+    <div class="oa-byline-text">
+        % if link_author and author_pages_generated:
+        <a class="oa-byline-name p-author h-card" href="${_link('author', post.author())}">${post.author()|h}</a>
+        % else:
+        <span class="oa-byline-name p-author h-card">${post.author()|h}</span>
+        % endif
+        <span class="oa-byline-meta">
+            <time class="published dt-published" datetime="${post.formatted_date('webiso')}" title="${post.formatted_date(date_format)|h}">${post.formatted_date('MMM d, yyyy')|h}</time><span class="oa-dot" aria-hidden="true"></span>${max(1, post.reading_time)} min read
+        </span>
+    </div>
+</div>
+</%def>
+
+<%def name="original_button(post, label=None, cls='btn btn-sm btn-dark')">
+<% link = post.meta('link') %>
+% if link:
+<a class="oa-btn ${cls}" href="${link|h}" target="_blank" rel="noopener">
+    <span class="oa-btn-label">${label or 'Read on ' + (source_domain(link) or 'the original blog')}</span>
+    ${arrow()}
+</a>
+% endif
+</%def>
+
+<%def name="cover(post)">
+<%
+    org = post.tags[0] if post.tags else ''
+    logos = context.get('org_logos') or {}
+    img = cover_image(post)
+%>
+<a class="oa-card-media" href="${post.permalink()}" tabindex="-1" aria-hidden="true">
+    <span class="oa-card-fallback">
+        % if logos.get(org):
+        <img src="${logos[org]}" alt="" loading="lazy" onerror="this.remove()">
+        % endif
+    </span>
+    % if img:
+    <img class="oa-card-img" src="${img|h}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+    % endif
+</a>
+</%def>
+
+<%def name="post_card(post)">
+<article class="oa-card h-entry post-${post.meta('type')}" itemscope="itemscope" itemtype="http://schema.org/Article">
+    ${cover(post)}
+    <div class="oa-card-body">
+        ${chips(post)}
+        <h2 class="oa-card-title p-name entry-title"><a href="${post.permalink()}" class="u-url">${post.title()|h}</a></h2>
+        <p class="oa-card-excerpt p-summary entry-summary">${excerpt(post, 260)|h}</p>
+        <footer class="oa-card-foot">
+            ${byline(post)}
+            <div class="oa-card-actions">
+                <a class="btn btn-sm btn-outline-secondary" href="${post.permalink()}">Preview</a>
+                ${original_button(post, label='Read full post')}
+            </div>
+        </footer>
+    </div>
+</article>
+</%def>
+
+<%def name="origin_banner(post)">
+<% link = post.meta('link') %>
+% if link:
+<div class="oa-origin">
+    <p>This post was first published by <strong>${post.author()|h}</strong> on <strong>${source_domain(link)|h}</strong>.</p>
+    ${original_button(post, label='Read the original')}
+</div>
+% endif
+</%def>
+
+<%def name="post_cta(post)">
+<section class="oa-cta">
+    <div class="oa-cta-text">
+        <h2>Continue on ${first_name(post.author())|h}&rsquo;s blog</h2>
+        <p>Comments, updates and the rest of this series are on the author&rsquo;s own blog.</p>
+    </div>
+    <div class="oa-cta-actions">
+        ${original_button(post)}
+        % if author_pages_generated:
+        <a class="btn btn-sm btn-outline-secondary" href="${_link('author', post.author())}">All posts by ${first_name(post.author())|h}</a>
+        % endif
+    </div>
+</section>
+</%def>
+
+<%def name="post_row(post)">
+<li class="oa-row">
+    <time class="oa-row-date" datetime="${post.formatted_date('webiso')}" title="${post.formatted_date(date_format)|h}">${post.formatted_date('MMM d, yyyy')|h}</time>
+    <div class="oa-row-main">
+        <a class="oa-row-title" href="${post.permalink()}">${post.title()|h}</a>
+        <span class="oa-row-meta">${post.author()|h}
+        % if post.tags:
+            &middot; ${post.tags[0]|h}
+        % endif
+        </span>
+    </div>
+    ${original_button(post, label=source_domain(post.meta('link')) or 'Original', cls='oa-row-link')}
+</li>
+</%def>

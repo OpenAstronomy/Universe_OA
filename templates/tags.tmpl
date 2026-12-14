@@ -1,0 +1,44 @@
+## -*- coding: utf-8 -*-
+## Based on Nikola's bootstrap4 tags.tmpl: projects (tags) and seasons (categories).
+<%inherit file="base.tmpl"/>
+<%namespace name="u" file="universe_helper.tmpl"/>
+
+<%block name="content">
+<% logos = context.get('org_logos') or {} %>
+<div class="oa-browse">
+    <header class="oa-page-head">
+        <h1>${title|h}</h1>
+        <p>Browse posts by project or by programme year.</p>
+    </header>
+
+    % if items:
+    <h2 class="oa-subhead">Projects</h2>
+    <ul class="oa-org-grid">
+        % for text, link in items:
+            % if text not in hidden_tags:
+            <li>
+                <a class="oa-org-card" href="${link}">
+                    <span class="oa-org-logo">
+                        ${u.attr.initials(text)|h}
+                    % if logos.get(text):
+                        <img src="${logos[text]}" alt="" loading="lazy" onerror="this.remove()">
+                    % endif
+                    </span>
+                    <span class="oa-org-name">${text|h}</span>
+                </a>
+            </li>
+            % endif
+        % endfor
+    </ul>
+    % endif
+
+    % if cat_items:
+    <h2 class="oa-subhead">Seasons</h2>
+    <ul class="oa-season-list">
+        % for entry in sorted(cat_hierarchy, key=lambda e: e[0], reverse=True):
+        <li><a class="oa-chip is-large" href="${entry[3]}">${u.attr.season_label(entry[0])|h}</a></li>
+        % endfor
+    </ul>
+    % endif
+</div>
+</%block>

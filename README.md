@@ -43,6 +43,15 @@ It uses the logos and dates set in `organisations.yml` and `dates_posts.yml` loa
 The plugin looks whether there are posts in the ranges between the dates provided, and places a symbol for each of the GSoC participants.
 On the front page the tracker shows one card per participant; on every other page it folds into a single bar.
 
+### Look and feel
+
+The site uses Nikola's `bootstrap4` theme with a few overrides. They keep the theme's colours, fonts and square corners, and only change how things look:
+
+- `files/assets/css/custom.css`: all the styles (Nikola bundles it after the theme CSS).
+- `templates/universe_helper.tmpl`: shared pieces (post cards, chips, avatars, links to the original blog).
+- `templates/base.tmpl`, `index.tmpl`, `post.tmpl`, `tag.tmpl`, `author.tmpl`, `tags.tmpl`: copies of the theme templates with the new layout.
+- `conf.py`: an OpenAstronomy link in `NAVIGATION_ALT_LINKS`, and `GLOBAL_CONTEXT['org_logos']` so the templates can show each project's logo.
+
 
 # Updates for a new SoC season:
 
